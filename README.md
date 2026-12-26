@@ -10,11 +10,14 @@
 
 `play_gif_and_sound.sh` теперь отвечает только за эффект: открывает GIF через Quick Look, проигрывает звук и закрывает только тот preview-процесс, который был запущен этим скриптом.
 
+Звуку зарядки не нужен микрофон. Если у выбранного в macOS аудиоустройства есть вход (например, у BlackHole), звук идёт через встроенные динамики. Если подходящего выхода нет, запускается только анимация.
+
 ## Структура
 
 ```text
 poke_charge/
 ├── src/poke_charge_monitor.c          # Event-driven монитор питания через IOKit
+├── src/poke_charge_play.m             # Воспроизведение через устройство без аудиовхода
 ├── play_gif_and_sound.sh              # Действие: GIF + звук
 ├── com.user.chargeSoundAndGif.plist   # Пример LaunchAgent
 ├── Makefile                           # Сборка, проверка, установка
@@ -25,7 +28,7 @@ poke_charge/
 
 ## Установка
 
-1. Соберите монитор:
+1. Соберите монитор и проигрыватель:
 
 ```bash
 make
@@ -49,9 +52,11 @@ plutil -lint com.user.chargeSoundAndGif.plist
 make install
 ```
 
-`make install` собирает бинарник, генерирует `~/Library/LaunchAgents/com.user.chargeSoundAndGif.plist` с абсолютными путями текущего репозитория и запускает агент через `launchctl`.
+`make install` собирает проект, генерирует `~/Library/LaunchAgents/com.user.chargeSoundAndGif.plist` с абсолютными путями текущего репозитория и запускает агент через `launchctl`.
 
 ## Ручной запуск эффекта
+
+После сборки запустите:
 
 ```bash
 ./play_gif_and_sound.sh

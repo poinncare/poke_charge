@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 
 GIF_PATH="${POKE_CHARGE_GIF:-$SCRIPT_DIR/qwe.gif}"
 SOUND_PATH="${POKE_CHARGE_SOUND:-$SCRIPT_DIR/the-microsoft-sound.mp3}"
+PLAYER_PATH="${POKE_CHARGE_PLAYER:-$SCRIPT_DIR/build/poke-charge-play}"
 PREVIEW_SECONDS="${POKE_CHARGE_PREVIEW_SECONDS:-5}"
 
 preview_pid=""
@@ -40,12 +41,12 @@ trap 'trap - EXIT; cleanup; exit 143' TERM
 [[ -f "$GIF_PATH" ]] || fail "GIF not found: $GIF_PATH"
 [[ -f "$SOUND_PATH" ]] || fail "sound not found: $SOUND_PATH"
 command -v qlmanage >/dev/null 2>&1 || fail "qlmanage is not available"
-command -v afplay >/dev/null 2>&1 || fail "afplay is not available"
+[[ -x "$PLAYER_PATH" ]] || fail "sound player is not built; run make in $SCRIPT_DIR"
 
 qlmanage -p "$GIF_PATH" >/dev/null 2>&1 &
 preview_pid="$!"
 
-afplay "$SOUND_PATH" &
+"$PLAYER_PATH" "$SOUND_PATH" &
 sound_pid="$!"
 
 sleep "$PREVIEW_SECONDS" &
