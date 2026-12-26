@@ -8,8 +8,15 @@
     <array>
         <string>/Users/user/Dev/Script/poke_charge/build/poke-charge-monitor</string>
         <string>--action</string>
-        <string>/Users/user/Dev/Script/poke_charge/play_gif_and_sound.sh</string>
+        <string>/Users/user/Dev/Script/poke_charge/build/poke-charge-play</string>
     </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/user/Dev/Script/poke_charge</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>POKE_CHARGE_MODE</key>
+        <string>overlay</string>
+    </dict>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>

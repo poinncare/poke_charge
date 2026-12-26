@@ -185,7 +185,7 @@ static void print_usage(FILE *stream, const char *program_name) {
     fprintf(stream,
             "Usage:\n"
             "  %s --once\n"
-            "  %s --action /absolute/path/to/play_gif_and_sound.sh\n",
+            "  %s --action /absolute/path/to/executable\n",
             program_name,
             program_name);
 }
@@ -229,15 +229,12 @@ int main(int argc, char **argv) {
     }
 
     MonitorContext context = {
-        .previous_state = read_power_state(),
+        .previous_state = POWER_UNKNOWN,
         .action_path = action_path,
     };
 
-    log_message("monitor started; initial power state is %s; action is %s",
-                state_name(context.previous_state),
-                action_path);
-
-    CFRunLoopSourceRef source = IOPSNotificationCreateRunLoopSource(handle_power_change, &context);
+    // Only AC/limited-power transitions matter, not charge or time estimates.
+    CFRunLoopSourceRef source = IOPSCreateLimitedPowerNotification(handle_power_change, &context);
     if (source == NULL) {
         fprintf(stderr, "failed to create IOKit power-source notification source\n");
         return 1;
@@ -245,6 +242,10 @@ int main(int argc, char **argv) {
 
     CFRunLoopAddSource(CFRunLoopGetCurrent(), source, kCFRunLoopDefaultMode);
     CFRelease(source);
+
+    context.previous_state = read_power_state();
+    log_message("monitor started; initial power state is %s; action is %s",
+                state_name(context.previous_state), action_path);
 
     CFRunLoopRun();
     log_message("monitor stopped");
